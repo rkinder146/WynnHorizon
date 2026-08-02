@@ -4,6 +4,7 @@
   "version": "${version}",
   "name": "WynnHorizon",
   "description": "Keeps Wynncraft's main map permanently loaded in Voxy without loading out of bound chunks.",
+  "icon": "assets/wynnhorizon/icon.png",
   "authors": [
     "rkinder146"
   ],
