@@ -22,6 +22,9 @@ public interface RenderDistanceTrackerAccessor {
     @Accessor("removeTopLevelNode")
     LongConsumer wynnhorizon$getRemoveTopLevelNode();
 
+    @Accessor("renderDistance")
+    int wynnhorizon$getRenderDistance();
+
     @Accessor("minSec")
     int wynnhorizon$getMinSec();
 

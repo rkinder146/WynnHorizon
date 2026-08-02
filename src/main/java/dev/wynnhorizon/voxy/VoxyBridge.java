@@ -25,6 +25,18 @@ public final class VoxyBridge {
     private static VoxyRenderSystem lastForceLoadedSystem;
     private static long lastForceLoadCount = -1;
 
+    // Voxy's own ring radius / draw cutoff, captured the first time this mod
+    // takes over a given VoxyRenderSystem (before applyDistances ever
+    // overwrites them), so disabling the mod can hand control back to
+    // whatever the player actually had Voxy set to instead of leaving those
+    // fields stuck at our last forced value. originalsCapturedFor doubles as
+    // the "do we have a baseline yet" flag - cleared on disable so the next
+    // enable re-captures fresh in case the player changed Voxy's own
+    // settings while this mod was off.
+    private static VoxyRenderSystem originalsCapturedFor;
+    private static int originalRingSections;
+    private static float originalCullSections;
+
     private VoxyBridge() {
     }
 
@@ -66,6 +78,7 @@ public final class VoxyBridge {
     public static void tick() {
         BoundsConfig cfg = BoundsConfig.INSTANCE;
         if (!cfg.enabled) {
+            restoreOriginalDistances();
             lastForceLoadedSystem = null;
             return;
         }
@@ -74,6 +87,7 @@ public final class VoxyBridge {
         if (rs == null) {
             return;
         }
+        ensureOriginalsCaptured(rs);
 
         if (rs != lastForceLoadedSystem) {
             forceLoadBoundingBox(rs);
@@ -87,6 +101,7 @@ public final class VoxyBridge {
     public static boolean forceReload() {
         BoundsConfig cfg = BoundsConfig.INSTANCE;
         if (!cfg.enabled) {
+            restoreOriginalDistances();
             lastForceLoadedSystem = null;
             return false;
         }
@@ -94,10 +109,33 @@ public final class VoxyBridge {
         if (rs == null) {
             return false;
         }
+        ensureOriginalsCaptured(rs);
         forceLoadBoundingBox(rs);
         lastForceLoadedSystem = rs;
         applyDistances(rs, cfg);
         return true;
+    }
+
+    /** Snapshots Voxy's own ring radius / draw cutoff, once per render system, before we ever overwrite them. */
+    private static void ensureOriginalsCaptured(VoxyRenderSystem rs) {
+        if (originalsCapturedFor == rs) {
+            return;
+        }
+        RenderDistanceTracker tracker = ((VoxyRenderSystemAccessor) rs).wynnhorizon$getRenderDistanceTracker();
+        originalRingSections = ((RenderDistanceTrackerAccessor) tracker).wynnhorizon$getRenderDistance();
+        originalCullSections = VoxyConfig.CONFIG.sectionRenderDistance;
+        originalsCapturedFor = rs;
+    }
+
+    /** Hands Voxy's ring radius / draw cutoff back to whatever they were before this mod took over. No-op if nothing was captured. */
+    private static void restoreOriginalDistances() {
+        if (originalsCapturedFor == null) {
+            return;
+        }
+        RenderDistanceTracker tracker = ((VoxyRenderSystemAccessor) originalsCapturedFor).wynnhorizon$getRenderDistanceTracker();
+        tracker.setRenderDistance(originalRingSections);
+        VoxyConfig.CONFIG.sectionRenderDistance = originalCullSections;
+        originalsCapturedFor = null;
     }
 
     /**

@@ -3,9 +3,9 @@
   "id": "wynnhorizon",
   "version": "${version}",
   "name": "WynnHorizon",
-  "description": "Keeps Voxy's LOD terrain force-loaded across a fixed map bounding box (e.g. the Wynncraft continent) instead of a pure player-radius, while still using a small fallback radius for everything else (event areas, void, etc).",
+  "description": "Keeps Wynncraft's main map permanently loaded in Voxy without loading out of bound chunks.",
   "authors": [
-    "WynnHorizon"
+    "rkinder146"
   ],
   "contact": {},
   "license": "MIT",
