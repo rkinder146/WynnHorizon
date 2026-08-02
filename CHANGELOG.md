@@ -4,9 +4,8 @@
 
 Initial public release.
 
-- Force-loads Wynncraft's main map as a fixed bounding box in Voxy, so it's
-  always fully rendered regardless of player distance - no more terrain
-  popping in and out.
+- Force-loads Wynncraft's main map as a fixed bounding box in Voxy, so it's always 
+  fully rendered regardless of player distance without rendering out of bound chunks
 - While inside the main map, only the main map renders; nothing outside it
   loads or draws, even right at the edge.
 - While outside the main map (event areas, the void, etc.), falls back to a
