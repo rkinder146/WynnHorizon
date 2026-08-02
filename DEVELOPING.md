@@ -128,8 +128,14 @@ Pinned in `gradle.properties`, currently:
   where this call and the `mod*` dependency configurations stop applying
   entirely - if you ever bump `minecraft_version` past that point, expect
   build errors here that point you at the fix).
-- Java 21 (matches the bytecode version Voxy 0.2.16-beta itself is
-  compiled for; verified directly against the published jar).
+- Build JDK 25 - required to *read* Voxy 0.2.16-beta's published class
+  files (class file version 69), even though this project's own compiled
+  output still targets Java 21 (`options.release = 21` in `build.gradle`)
+  for players. A build JDK older than 25 fails `compileJava` with "bad
+  class file ... class file has wrong version" pointed at the Voxy jar,
+  regardless of that `--release` setting - the reading JDK's own class
+  file parser is the limiting factor, not the target release. Verified
+  directly: this is what broke CI when it was still pinned to JDK 21.
 
 **If you bump `voxy_version` (or `minecraft_version`),** re-check:
 
